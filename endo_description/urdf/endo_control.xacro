@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Junta controlada por posicion, con posicion inicial opcional -->
+  <xacro:macro name="junta_control" params="nombre inicial:=0.0">
+    <joint name="${nombre}">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">${inicial}</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="EndoGazebo" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <!-- Cabeza y torso -->
+    <xacro:junta_control nombre="waist_joint"/>
+    <xacro:junta_control nombre="neck_joint"/>
+    <xacro:junta_control nombre="jaw_joint"/>
+
+    <!-- Brazo izquierdo (arranca con el brazo abajo) -->
+    <xacro:junta_control nombre="left_shoulder_yaw_joint"/>
+    <xacro:junta_control nombre="left_shoulder_roll_joint" inicial="-1.4"/>
+    <xacro:junta_control nombre="left_elbow_joint" inicial="0.2"/>
+    <xacro:junta_control nombre="left_wrist_joint"/>
+
+    <!-- Brazo derecho -->
+    <xacro:junta_control nombre="right_shoulder_yaw_joint"/>
+    <xacro:junta_control nombre="right_shoulder_roll_joint" inicial="-1.4"/>
+    <xacro:junta_control nombre="right_elbow_joint" inicial="0.2"/>
+    <xacro:junta_control nombre="right_wrist_joint"/>
+
+    <!-- Piernas -->
+    <xacro:junta_control nombre="left_hip_joint"/>
+    <xacro:junta_control nombre="left_knee_joint"/>
+    <xacro:junta_control nombre="left_ankle_joint"/>
+    <xacro:junta_control nombre="right_hip_joint"/>
+    <xacro:junta_control nombre="right_knee_joint"/>
+    <xacro:junta_control nombre="right_ankle_joint"/>
+  </ros2_control>
+
+  <!-- Plugin que conecta Gazebo con ros2_control -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find endo_description)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="endo01">
+
+  <!-- ===== Materiales ===== -->
+  <material name="endo_metal"><color rgba="0.32 0.35 0.38 1.0"/></material>
+  <material name="endo_dark"><color rgba="0.14 0.16 0.18 1.0"/></material>
+  <material name="eye_sclera"><color rgba="0.92 0.94 0.97 1.0"/></material>
+  <material name="eye_iris"><color rgba="0.12 0.45 0.85 1.0"/></material>
+  <material name="teeth_metal"><color rgba="0.78 0.80 0.82 1.0"/></material>
+
+  <!-- ===== Macros: visual + colision + inercia ===== -->
+  <xacro:macro name="cilindro" params="r h m xyz rpy material">
+    <visual><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry><material name="${material}"/></visual>
+    <collision><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry></collision>
+    <inertial><origin xyz="${xyz}" rpy="${rpy}"/><mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0" iyy="${m*(3*r*r+h*h)/12}" iyz="0" izz="${m*r*r/2}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="caja" params="sx sy sz m xyz material">
+    <visual><origin xyz="${xyz}"/><geometry><box size="${sx} ${sy} ${sz}"/></geometry><material name="${material}"/></visual>
+    <collision><origin xyz="${xyz}"/><geometry><box size="${sx} ${sy} ${sz}"/></geometry></collision>
+    <inertial><origin xyz="${xyz}"/><mass value="${m}"/>
+      <inertia ixx="${m*(sy*sy+sz*sz)/12}" ixy="0" ixz="0" iyy="${m*(sx*sx+sz*sz)/12}" iyz="0" izz="${m*(sx*sx+sy*sy)/12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="esfera" params="r m xyz material">
+    <visual><origin xyz="${xyz}"/><geometry><sphere radius="${r}"/></geometry><material name="${material}"/></visual>
+    <collision><origin xyz="${xyz}"/><geometry><sphere radius="${r}"/></geometry></collision>
+    <inertial><origin xyz="${xyz}"/><mass value="${m}"/>
+      <inertia ixx="${0.4*m*r*r}" ixy="0" ixz="0" iyy="${0.4*m*r*r}" iyz="0" izz="${0.4*m*r*r}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Junta revoluta con amortiguacion -->
+  <xacro:macro name="junta" params="nombre padre hijo xyz eje lower upper effort vel">
+    <joint name="${nombre}" type="revolute">
+      <parent link="${padre}"/><child link="${hijo}"/>
+      <origin xyz="${xyz}" rpy="0 0 0"/><axis xyz="${eje}"/>
+      <limit lower="${lower}" upper="${upper}" effort="${effort}" velocity="${vel}"/>
+      <dynamics damping="0.5" friction="0.1"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ===== Anclaje al mundo + pedestal ===== -->
+  <link name="world"/>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/><child link="base_link"/>
+  </joint>
+
+  <link name="base_link">
+    <xacro:caja sx="0.5" sy="0.5" sz="0.1" m="30" xyz="0 0 0.05" material="endo_dark"/>
+  </link>
+
+  <!-- ===== Pelvis ===== -->
+  <joint name="base_to_pelvis" type="fixed">
+    <parent link="base_link"/><child link="pelvis_link"/>
+    <origin xyz="0 0 1.075" rpy="0 0 0"/>
+  </joint>
+  <link name="pelvis_link">
+    <xacro:caja sx="0.14" sy="0.24" sz="0.12" m="3" xyz="0 0 0" material="endo_metal"/>
+  </link>
+
+  <!-- ===== Torso ===== -->
+  <xacro:junta nombre="waist_joint" padre="pelvis_link" hijo="torso_link"
+               xyz="0 0 0.08" eje="0 0 1" lower="-0.785" upper="0.785" effort="50" vel="2.0"/>
+  <link name="torso_link">
+    <xacro:cilindro r="0.032" h="0.44" m="3" xyz="0 0 0.22" rpy="0 0 0" material="endo_metal"/>
+  </link>
+
+  <joint name="chest_to_shoulder_bar" type="fixed">
+    <parent link="torso_link"/><child link="shoulder_bar_link"/>
+    <origin xyz="0 0 0.44" rpy="0 0 0"/>
+  </joint>
+  <link name="shoulder_bar_link">
+    <xacro:cilindro r="0.028" h="0.46" m="1.5" xyz="0 0 0" rpy="1.5708 0 0" material="endo_metal"/>
+  </link>
+
+  <!-- ===== Cabeza ===== -->
+  <xacro:junta nombre="neck_joint" padre="shoulder_bar_link" hijo="head_link"
+               xyz="0 0 0.12" eje="0 0 1" lower="-1.2" upper="1.2" effort="20" vel="3.0"/>
+  <link name="head_link">
+    <xacro:caja sx="0.16" sy="0.18" sz="0.16" m="1.5" xyz="0.01 0 0.08" material="endo_metal"/>
+    <!-- Soporte de cuello (solo visual) -->
+    <visual>
+      <origin xyz="0 0 -0.06" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.022" length="0.12"/></geometry>
+      <material name="endo_dark"/>
+    </visual>
+    <!-- >>> AQUI pega tus <visual> de ojos y dientes superiores (solo <visual>, sin <collision>) <<< -->
+  </link>
+
+  <xacro:junta nombre="jaw_joint" padre="head_link" hijo="jaw_link"
+               xyz="0.02 0 -0.01" eje="0 1 0" lower="0.0" upper="0.6" effort="10" vel="3.0"/>
+  <link name="jaw_link">
+    <xacro:caja sx="0.11" sy="0.13" sz="0.035" m="0.3" xyz="0.045 0 -0.015" material="endo_dark"/>
+    <!-- >>> AQUI pega tu <visual> de dientes inferiores (solo <visual>) <<< -->
+  </link>
+
+  <!-- ===== Brazos (reflejo: 1 = izquierdo +Y, -1 = derecho -Y) ===== -->
+  <xacro:macro name="brazo" params="lado reflejo">
+    <!-- Hombro adelante/atras (positivo = adelante) -->
+    <xacro:junta nombre="${lado}_shoulder_yaw_joint" padre="shoulder_bar_link" hijo="${lado}_shoulder_link"
+                 xyz="0 ${reflejo*0.24} 0" eje="0 0 ${-reflejo}" lower="-0.8" upper="1.5" effort="30" vel="2.5"/>
+    <link name="${lado}_shoulder_link">
+      <xacro:esfera r="0.03" m="0.3" xyz="0 0 0" material="endo_dark"/>
+    </link>
+
+    <!-- Hombro subir/bajar (positivo = subir, negativo = bajar al costado) -->
+    <xacro:junta nombre="${lado}_shoulder_roll_joint" padre="${lado}_shoulder_link" hijo="${lado}_upper_arm_link"
+                 xyz="0 0 0" eje="${reflejo} 0 0" lower="-1.5" upper="1.2" effort="30" vel="2.5"/>
+    <link name="${lado}_upper_arm_link">
+      <xacro:cilindro r="0.024" h="0.28" m="1.0" xyz="0 ${reflejo*0.14} 0" rpy="1.5708 0 0" material="endo_metal"/>
+    </link>
+
+    <!-- Codo (positivo = doblar hacia adelante) -->
+    <xacro:junta nombre="${lado}_elbow_joint" padre="${lado}_upper_arm_link" hijo="${lado}_forearm_link"
+                 xyz="0 ${reflejo*0.28} 0" eje="0 0 ${-reflejo}" lower="0.0" upper="2.2" effort="25" vel="2.5"/>
+    <link name="${lado}_forearm_link">
+      <xacro:cilindro r="0.022" h="0.26" m="0.8" xyz="0 ${reflejo*0.13} 0" rpy="1.5708 0 0" material="endo_dark"/>
+    </link>
+
+    <!-- Muneca (arriba/abajo) -->
+    <xacro:junta nombre="${lado}_wrist_joint" padre="${lado}_forearm_link" hijo="${lado}_hand_link"
+                 xyz="0 ${reflejo*0.26} 0" eje="1 0 0" lower="-1.0" upper="1.0" effort="10" vel="3.0"/>
+    <link name="${lado}_hand_link">
+      <xacro:caja sx="0.055" sy="0.09" sz="0.07" m="0.3" xyz="0 ${reflejo*0.05} 0" material="endo_metal"/>
+    </link>
+  </xacro:macro>
+  <xacro:brazo lado="left"  reflejo="1"/>
+  <xacro:brazo lado="right" reflejo="-1"/>
+
+  <!-- ===== Piernas ===== -->
+  <xacro:macro name="pierna" params="lado reflejo">
+    <xacro:junta nombre="${lado}_hip_joint" padre="pelvis_link" hijo="${lado}_thigh_link"
+                 xyz="0 ${reflejo*0.09} -0.06" eje="0 1 0" lower="-1.5" upper="1.5" effort="60" vel="2.0"/>
+    <link name="${lado}_thigh_link">
+      <xacro:cilindro r="0.036" h="0.42" m="2.5" xyz="0 0 -0.21" rpy="0 0 0" material="endo_metal"/>
+    </link>
+
+    <xacro:junta nombre="${lado}_knee_joint" padre="${lado}_thigh_link" hijo="${lado}_shin_link"
+                 xyz="0 0 -0.43" eje="0 1 0" lower="0.0" upper="2.2" effort="60" vel="2.0"/>
+    <link name="${lado}_shin_link">
+      <xacro:cilindro r="0.03" h="0.42" m="1.8" xyz="0 0 -0.21" rpy="0 0 0" material="endo_dark"/>
+    </link>
+
+    <xacro:junta nombre="${lado}_ankle_joint" padre="${lado}_shin_link" hijo="${lado}_foot_link"
+                 xyz="0 0 -0.43" eje="0 1 0" lower="-0.8" upper="0.8" effort="40" vel="2.0"/>
+    <link name="${lado}_foot_link">
+      <xacro:caja sx="0.22" sy="0.13" sz="0.05" m="0.6" xyz="0.05 0 -0.025" material="endo_metal"/>
+    </link>
+  </xacro:macro>
+  <xacro:pierna lado="left"  reflejo="1"/>
+  <xacro:pierna lado="right" reflejo="-1"/>
+  <xacro:include filename="$(find endo_description)/urdf/endo_sensores.xacro"/>
+
+  <xacro:include filename="$(find endo_description)/urdf/endo_control.xacro"/>
+</robot>

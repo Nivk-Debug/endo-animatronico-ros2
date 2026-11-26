@@ -1,0 +1,39 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    cabeza_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    brazo_izq_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    brazo_der_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    piernas_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+cabeza_controller:
+  ros__parameters:
+    joints: [waist_joint, neck_joint, jaw_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+brazo_izq_controller:
+  ros__parameters:
+    joints: [left_shoulder_yaw_joint, left_shoulder_roll_joint, left_elbow_joint, left_wrist_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+brazo_der_controller:
+  ros__parameters:
+    joints: [right_shoulder_yaw_joint, right_shoulder_roll_joint, right_elbow_joint, right_wrist_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+piernas_controller:
+  ros__parameters:
+    joints: [left_hip_joint, left_knee_joint, left_ankle_joint,
+             right_hip_joint, right_knee_joint, right_ankle_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]

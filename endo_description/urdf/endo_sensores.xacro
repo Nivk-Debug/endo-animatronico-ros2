@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== Camara en la frente ===== -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="head_link"/><child link="camera_link"/>
+    <origin xyz="0.095 0 0.135" rpy="0 0 0"/>
+  </joint>
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.01 0.03 0.02"/></geometry>
+      <material name="endo_dark"/>
+    </visual>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <!-- Marco optico (convencion de ROS para camaras: Z hacia adelante) -->
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/><child link="camera_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+  <link name="camera_optical_link"/>
+
+  <gazebo reference="camera_link">
+    <sensor name="camara_cabeza" type="camera">
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+      <topic>/camara/image</topic>
+      <gz_frame_id>camera_optical_link</gz_frame_id>
+      <camera>
+        <horizontal_fov>1.2</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.05</near><far>20</far></clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+ 
+  <!-- ===== Sensor de movimiento (zona frente al escenario) ===== -->
+  <joint name="movimiento_joint" type="fixed">
+    <parent link="pelvis_link"/><child link="movimiento_link"/>
+    <origin xyz="0.08 0 -0.05" rpy="0 0 0"/>
+  </joint>
+  <link name="movimiento_link">
+    <visual>
+      <geometry><sphere radius="0.02"/></geometry>
+      <material name="endo_dark"/>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="movimiento_link">
+    <sensor name="sensor_movimiento" type="logical_camera">
+      <always_on>true</always_on>
+      <update_rate>5</update_rate>
+      <topic>/movimiento/raw</topic>
+      <logical_camera>
+        <near>0.2</near>
+        <far>4.0</far>
+        <horizontal_fov>1.57</horizontal_fov>
+        <aspect_ratio>1.0</aspect_ratio>
+      </logical_camera>
+    </sensor>
+  </gazebo>
+</robot>
