@@ -12,7 +12,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 def generate_launch_description():
     pkg = get_package_share_directory('endo_description')
     xacro_file = os.path.join(pkg, 'urdf', 'endo.urdf.xacro')
-    world_file = os.path.join(pkg, 'worlds', 'escenario.sdf')
+    world_file = os.path.join(pkg, 'worlds', 'pizzeria.sdf')
     bridge_file = os.path.join(pkg, 'config', 'bridge.yaml')
     robot_description = ParameterValue(Command(['xacro ', xacro_file]), value_type=str)
 
@@ -28,9 +28,11 @@ def generate_launch_description():
         output='screen',
     )
 
+    # El robot aparece en la oficina
     spawn = Node(
         package='ros_gz_sim', executable='create',
-        arguments=['-topic', 'robot_description', '-name', 'endo01', '-z', '0.02'],
+        arguments=['-topic', 'robot_description', '-name', 'endo01',
+                   '-x', '-3.2', '-y', '3.2', '-z', '0.02', '-Y', '-1.5708'],
         output='screen',
     )
 
