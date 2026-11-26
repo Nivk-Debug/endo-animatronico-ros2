@@ -41,6 +41,25 @@
     <xacro:junta_control nombre="right_hip_joint"/>
     <xacro:junta_control nombre="right_knee_joint"/>
     <xacro:junta_control nombre="right_ankle_joint"/>
+
+    <!-- Ruedas (control por velocidad) -->
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-10</param>
+        <param name="max">10</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-10</param>
+        <param name="max">10</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
   </ros2_control>
 
   <!-- Plugin que conecta Gazebo con ros2_control -->

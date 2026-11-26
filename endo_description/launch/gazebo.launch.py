@@ -30,7 +30,7 @@ def generate_launch_description():
 
     spawn = Node(
         package='ros_gz_sim', executable='create',
-        arguments=['-topic', 'robot_description', '-name', 'endo01'],
+        arguments=['-topic', 'robot_description', '-name', 'endo01', '-z', '0.02'],
         output='screen',
     )
 
@@ -64,7 +64,8 @@ def generate_launch_description():
                    'cabeza_controller',
                    'brazo_izq_controller',
                    'brazo_der_controller',
-                   'piernas_controller'],
+                   'piernas_controller',
+                   'diff_drive_controller'],
         output='screen',
     )
     iniciar_controladores = RegisterEventHandler(
