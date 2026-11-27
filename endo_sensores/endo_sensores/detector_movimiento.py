@@ -12,11 +12,14 @@ class DetectorMovimiento(Node):
         self.pub_det = self.create_publisher(Bool, '/movimiento/detectado', 10)
         self.pub_dist = self.create_publisher(Float32, '/movimiento/distancia', 10)
         self.anterior = False
+        self.ignorar = ['suelo', 'pizzeria', 'muebles', 'pared_fondo', 'endo01']
         self.get_logger().info('Sensor de movimiento listo')
 
     def cb(self, msg):
         objetos = []
         for m in msg.model:
+            if m.name in self.ignorar:
+                continue
             p = m.pose.position
             objetos.append((m.name, math.sqrt(p.x**2 + p.y**2 + p.z**2)))
 

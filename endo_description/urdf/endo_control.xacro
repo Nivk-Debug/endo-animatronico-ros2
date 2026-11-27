@@ -70,4 +70,17 @@
     </plugin>
   </gazebo>
 
+  <!-- Odometria perfecta del simulador (para SLAM y Nav2) -->
+  <gazebo>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <odom_topic>/odom_gz</odom_topic>
+      <tf_topic>/tf_gz</tf_topic>
+      <dimensions>2</dimensions>
+    </plugin>
+  </gazebo>
+  
 </robot>
