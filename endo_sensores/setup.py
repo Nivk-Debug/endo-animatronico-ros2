@@ -15,8 +15,8 @@ setup(
     zip_safe=True,
     maintainer='nick-zh',
     maintainer_email='nichoruizhilkin@gmail.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    description='Nodos de sensores del endoesqueleto: detector de movimiento y sensor de sonido.',
+    license='MIT',
     extras_require={
         'test': [
             'pytest',

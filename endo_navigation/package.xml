@@ -3,9 +3,9 @@
 <package format="3">
   <name>endo_navigation</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>SLAM con slam_toolbox y navegacion autonoma con Nav2 para el endoesqueleto animatronico.</description>
   <maintainer email="nichoruiz@gmail.com">nick-zh</maintainer>
-  <license>TODO: License declaration</license>
+  <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   
